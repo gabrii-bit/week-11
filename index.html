@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Afterfall Map</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="map-shell">
+      <aside class="sidebar">
+        <header class="brand">
+          <div class="brand-mark" aria-hidden="true"><span></span></div>
+          <div><p>AFTERFALL</p><small>SECTOR 7 / LIVE</small></div>
+        </header>
+
+        <section class="status-card">
+          <div class="status-heading">
+            <span>THREAT STATUS</span>
+            <span class="status-live"><i></i> LIVE</span>
+          </div>
+          <div class="threat-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="51" />
+              <circle class="ring-progress" cx="60" cy="60" r="51" />
+            </svg>
+            <div><strong>82</strong><span>CRITICAL</span></div>
+          </div>
+        </section>
+
+        <section class="filters" aria-label="Map filters">
+          <button class="filter active" data-filter="all"><span class="filter-icon grid-icon"><i></i><i></i></span><span>All signals</span><b>12</b></button>
+          <button class="filter" data-filter="safe"><span class="filter-icon safe-icon"></span><span>Safe zones</span><b>03</b></button>
+          <button class="filter" data-filter="danger"><span class="filter-icon danger-icon"></span><span>Hostile zones</span><b>06</b></button>
+          <button class="filter" data-filter="supply"><span class="filter-icon supply-icon"></span><span>Supplies</span><b>03</b></button>
+        </section>
+
+        <footer class="sidebar-footer">
+          <div class="clock" id="clock">00:00:00</div>
+          <div class="coordinates">35.6762° N<br />139.6503° E</div>
+        </footer>
+      </aside>
+
+      <section class="map-stage" aria-label="Apocalypse sector map">
+        <header class="topbar">
+          <div><span class="eyebrow">OPERATION AREA</span><h1>ASHEN DISTRICT</h1></div>
+          <button class="scan-button" id="scanButton"><span class="scan-symbol">⌖</span><span id="scanLabel">SCAN AREA</span></button>
+        </header>
+
+        <div class="map-canvas" id="mapCanvas">
+          <svg class="terrain" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                <path d="M50 0H0V50" fill="none" stroke="#a39f91" stroke-width=".5" opacity=".16" />
+              </pattern>
+              <filter id="rough"><feTurbulence baseFrequency=".012" numOctaves="2" seed="8" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="7" /></filter>
+            </defs>
+            <rect width="1000" height="650" fill="url(#grid)" />
+            <g class="roads" filter="url(#rough)">
+              <path d="M-20 520 C170 470 250 510 360 410 S540 270 680 310 S880 250 1020 170" />
+              <path d="M100 680 C170 530 260 480 350 380 S430 190 530 -20" />
+              <path d="M680 680 C650 560 700 480 620 390 S520 300 520 -20" />
+              <path d="M300 650 C350 560 460 530 520 430 S700 430 760 340 S820 160 870 -20" />
+              <path d="M-20 300 C130 330 220 300 300 210 S460 150 540 90 S700 40 1020 20" />
+            </g>
+            <g class="minor-roads">
+              <path d="M180 0 C220 120 180 220 260 330 S320 520 300 650" />
+              <path d="M0 170 C160 150 250 170 390 250 S550 320 680 280 S820 350 1000 390" />
+              <path d="M40 430 C160 420 260 380 360 480 S470 610 560 650" />
+              <path d="M760 0 C780 120 720 210 800 300 S900 470 940 650" />
+            </g>
+            <g class="city-blocks">
+              <path d="M72 90h110v68H72zM210 60h95v82h-95zM330 80h76v54h-76zM430 54h130v92H430zM590 70h92v70h-92zM710 88h140v62H710z" />
+              <path d="M82 250h80v72H82zM190 220h120v94H190zM340 230h100v74H340zM470 210h78v110h-78zM580 210h120v88H580zM730 230h84v80h-84zM850 210h90v100h-90z" />
+              <path d="M68 380h120v76H68zM230 400h92v84h-92zM350 380h130v82H350zM510 360h90v100h-90zM630 380h100v74H630zM770 390h110v90H770z" />
+            </g>
+            <g class="danger-area"><path d="M610 390 C650 340 720 340 760 390 C800 440 780 510 720 530 C650 550 590 480 610 390Z" /></g>
+            <g class="river">
+              <path d="M910 -20 C820 80 900 150 830 230 C760 310 820 390 740 470 C690 520 700 590 620 680" />
+              <path d="M930 -20 C840 80 920 150 850 230 C780 310 840 390 760 470 C710 520 720 590 640 680" />
+            </g>
+          </svg>
+          <div class="map-vignette"></div>
+          <div class="scan-sweep" id="scanSweep"></div>
+
+          <div class="survivor" id="survivor" aria-label="Survivor">
+            <div class="survivor-shadow"></div>
+            <div class="survivor-body">
+              <div class="head"></div>
+              <div class="torso"></div>
+              <div class="arm"></div>
+              <div class="gun"><i></i></div>
+            </div>
+            <div class="survivor-health">
+              <span id="healthFill"></span>
+              <b id="healthText">100 HP</b>
+            </div>
+          </div>
+
+          <div class="wave-hud">
+            <span>WAVE</span>
+            <strong id="waveNumber">1</strong>
+            <small id="zombieCount">READY</small>
+          </div>
+
+          <div class="weapon-hud">
+            <span>M249</span>
+            <strong id="ammoCount">60</strong>
+            <small>/ 60</small>
+            <i>∞</i>
+          </div>
+
+          <button class="marker safe-marker" style="--x:21%; --y:24%" data-type="safe" data-name="Haven Point" data-detail="Shelter capacity: 84 / 120"><span class="marker-pulse"></span><b>H</b><span class="marker-label"><strong>HAVEN POINT</strong><small>SAFE ZONE</small></span></button>
+          <button class="marker danger-marker" style="--x:66%; --y:50%" data-type="danger" data-name="Red Zone 03" data-detail="Contamination: severe · 18 km²"><span class="marker-pulse"></span><b>!</b><span class="marker-label"><strong>RED ZONE 03</strong><small>HIGH DANGER</small></span></button>
+          <button class="marker supply-marker" style="--x:44%; --y:68%" data-type="supply" data-name="Supply Cache" data-detail="Stock: 62% · Guard: none"><span class="marker-pulse"></span><b>+</b></button>
+          <button class="marker safe-marker small-marker" style="--x:81%; --y:30%" data-type="safe" data-name="Relay Station" data-detail="Comms: online · Generator: 41%"><span class="marker-pulse"></span><b>H</b></button>
+          <button class="marker danger-marker small-marker" style="--x:29%; --y:57%" data-type="danger" data-name="Infected District" data-detail="Movement detected · 7 minutes ago"><span class="marker-pulse"></span><b>!</b></button>
+          <button class="marker supply-marker small-marker" style="--x:72%; --y:17%" data-type="supply" data-name="Medical Depot" data-detail="Medical stock: 88%"><span class="marker-pulse"></span><b>+</b></button>
+
+          <div class="location-card" id="locationCard" aria-live="polite">
+            <button class="close-card" id="closeCard" aria-label="Close location details">×</button>
+            <span class="location-type" id="locationType">SAFE ZONE</span>
+            <strong id="locationName">HAVEN POINT</strong>
+            <small id="locationDetail">Shelter capacity: 84 / 120</small>
+          </div>
+
+          <div class="map-controls" aria-label="Map controls">
+            <button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="locate" aria-label="Locate player">⌖</button>
+          </div>
+          <div class="scale"><span>0</span><i></i><span>2 KM</span></div>
+        </div>
+      </section>
+    </main>
+    <section class="game-menu" id="gameMenu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+      <div class="menu-frame">
+        <div class="menu-heading">
+          <span class="eyebrow">LAST LIGHT PROTOCOL / 07</span>
+          <h2 id="menuTitle">SURVIVE THE <em>AFTERFALL</em></h2>
+          <p>Prepare your loadout. The district is already lost.</p>
+        </div>
+
+        <section class="selection-panel" id="selectionPanel" aria-live="polite" hidden>
+          <div class="selection-heading">
+            <div><span class="eyebrow" id="selectionEyebrow">LOADOUT</span><h3 id="selectionTitle">SELECT WEAPON</h3></div>
+            <button class="panel-close" id="closeSelection" aria-label="Close selection">×</button>
+          </div>
+          <div class="selection-options" id="selectionOptions"></div>
+        </section>
+
+        <nav class="menu-actions" aria-label="Main menu">
+          <button class="menu-action" data-menu="weapons">
+            <span class="action-index">01 / EQUIPMENT</span>
+            <strong>WEAPONS</strong>
+            <small>Choose your firepower</small>
+          </button>
+          <button class="menu-action play-action" id="playButton">
+            <span class="action-index">02 / DEPLOY</span>
+            <strong>PLAY</strong>
+            <small>Enter the district</small>
+          </button>
+          <button class="menu-action" data-menu="suits">
+            <span class="action-index">03 / IDENTITY</span>
+            <strong>CHARACTER</strong>
+            <small>Customize your survivor</small>
+          </button>
+        </nav>
+        <footer class="menu-footer"><span>ASHEN DISTRICT</span><span>BEST WAVE STREAK: <b id="bestWaveMenu">0</b></span><span>VER 0.7.11</span></footer>
+      </div>
+    </section>
+    <section class="death-screen" id="deathScreen" role="dialog" aria-modal="true" aria-labelledby="deathTitle" hidden>
+      <div class="death-panel">
+        <span class="eyebrow">SIGNAL LOST / SURVIVOR DOWN</span>
+        <h2 id="deathTitle">YOU DIDN'T MAKE IT</h2>
+        <p id="deathStreak">Wave streak: 0</p>
+        <div class="death-actions">
+          <button id="tryAgainButton"><strong>TRY AGAIN</strong><small>Restart this wave</small></button>
+          <button id="returnMenuButton"><strong>RETURN TO MENU</strong><small>Keep your wave streak</small></button>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
